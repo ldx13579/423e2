@@ -1,61 +1,30 @@
 package com.garbage.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import javax.persistence.*;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@Entity
-@Table(name = "exchange_record")
-public class ExchangeRecord {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+@TableName("exchange_record")
+public class ExchangeRecord extends BaseEntity {
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private Long userId;
 
-    @ManyToOne
-    @JoinColumn(name = "product_id", nullable = false)
-    private PointsProduct product;
+    private Long productId;
 
-    @Column(nullable = false)
-    private Integer pointsSpent;
+    private String productName;
 
-    private Integer quantity = 1;
+    private Integer quantity;
 
-    @Enumerated(EnumType.STRING)
-    private Status status = Status.PENDING;
+    private BigDecimal totalPoints;
 
-    private String address;
+    private Integer status;
 
-    private String receiverName;
-
-    private String receiverPhone;
+    private LocalDateTime exchangeTime;
 
     private String remark;
-
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
-
-    public enum Status {
-        PENDING,
-        PROCESSING,
-        SHIPPED,
-        COMPLETED,
-        CANCELLED
-    }
 }

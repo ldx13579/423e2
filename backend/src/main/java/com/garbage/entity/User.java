@@ -1,55 +1,29 @@
 package com.garbage.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import javax.persistence.*;
-import java.time.LocalDateTime;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
 
 @Data
-@Entity
-@Table(name = "user")
-public class User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+@TableName("user")
+public class User extends BaseEntity {
 
-    @Column(unique = true, nullable = false)
     private String username;
 
-    @Column(nullable = false)
     private String password;
 
     private String nickname;
 
-    @Column(unique = true)
-    private String phone;
-
     private String avatar;
 
-    @Column(nullable = false)
-    private Integer points = 0;
+    private String phone;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role = Role.USER;
+    private String email;
 
-    private LocalDateTime createdAt;
+    private BigDecimal points;
 
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
-
-    public enum Role {
-        USER,
-        ADMIN,
-        WORKER
-    }
+    private Integer role;
 }

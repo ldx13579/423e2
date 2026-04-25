@@ -1,9 +1,11 @@
 package com.garbage.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.garbage.common.Result;
-import com.garbage.entity.GarbageCategory;
-import com.garbage.entity.GarbageItem;
-import com.garbage.service.GarbageService;
+import com.garbage.entity.GarbageInfo;
+import com.garbage.entity.GarbageType;
+import com.garbage.service.GarbageInfoService;
+import com.garbage.service.GarbageTypeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,59 +16,45 @@ import java.util.List;
 public class GarbageController {
 
     @Autowired
-    private GarbageService garbageService;
+    private GarbageTypeService garbageTypeService;
 
-    @GetMapping("/categories")
-    public Result<List<GarbageCategory>> getAllCategories() {
-        List<GarbageCategory> categories = garbageService.getAllCategories();
-        return Result.success(categories);
+    @Autowired
+    private GarbageInfoService garbageInfoService;
+
+    @GetMapping("/types")
+    public Result<List<GarbageType>> getAllTypes() {
+        List<GarbageType> types = garbageTypeService.getAllTypes();
+        return Result.success(types);
     }
 
-    @GetMapping("/categories/{id}")
-    public Result<GarbageCategory> getCategoryById(@PathVariable Long id) {
-        GarbageCategory category = garbageService.getCategoryById(id);
-        if (category == null) {
-            return Result.error(404, "分类不存在");
-        }
-        return Result.success(category);
-    }
-
-    @GetMapping("/categories/{categoryId}/items")
-    public Result<List<GarbageItem>> getItemsByCategory(@PathVariable Long categoryId) {
-        List<GarbageItem> items = garbageService.getItemsByCategoryId(categoryId);
-        return Result.success(items);
-    }
-
-    @GetMapping("/items/{id}")
-    public Result<GarbageItem> getItemById(@PathVariable Long id) {
-        GarbageItem item = garbageService.getItemById(id);
-        if (item == null) {
-            return Result.error(404, "垃圾条目不存在");
-        }
-        return Result.success(item);
+    @GetMapping("/list")
+    public Result<Page<GarbageInfo>> getGarbageList(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) Long typeId,
+            @RequestParam(required = false) String keyword) {
+        Page<GarbageInfo> page = garbageInfoService.getGarbagePage(pageNum, pageSize, typeId, keyword);
+        return Result.success(page);
     }
 
     @GetMapping("/search")
-    public Result<List<GarbageItem>> searchGarbage(@RequestParam(required = false) String keyword) {
-        List<GarbageItem> items = garbageService.searchGarbage(keyword);
-        return Result.success(items);
+    public Result<List<GarbageInfo>> searchGarbage(@RequestParam(required = false) String keyword) {
+        List<GarbageInfo> list = garbageInfoService.searchGarbage(keyword);
+        return Result.success(list);
     }
 
-    @PostMapping("/voice-search")
-    public Result<List<GarbageItem>> voiceSearch(@RequestBody VoiceSearchRequest request) {
-        List<GarbageItem> items = garbageService.voiceSearch(request.getVoiceText());
-        return Result.success(items);
+    @GetMapping("/voice-search")
+    public Result<List<GarbageInfo>> voiceSearch(@RequestParam String voiceText) {
+        List<GarbageInfo> list = garbageInfoService.searchGarbage(voiceText);
+        return Result.success(list);
     }
 
-    public static class VoiceSearchRequest {
-        private String voiceText;
-
-        public String getVoiceText() {
-            return voiceText;
+    @GetMapping("/{id}")
+    public Result<GarbageInfo> getGarbageDetail(@PathVariable Long id) {
+        GarbageInfo garbageInfo = garbageInfoService.getGarbageDetail(id);
+        if (garbageInfo != null) {
+            garbageInfoService.incrementSearchCount(id);
         }
-
-        public void setVoiceText(String voiceText) {
-            this.voiceText = voiceText;
-        }
+        return Result.success(garbageInfo);
     }
 }

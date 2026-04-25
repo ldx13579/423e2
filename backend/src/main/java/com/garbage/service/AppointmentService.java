@@ -1,20 +1,19 @@
 package com.garbage.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.garbage.dto.AppointmentDTO;
 import com.garbage.entity.Appointment;
-import com.garbage.entity.User;
 
-import java.util.List;
-
-public interface AppointmentService {
-    Appointment createAppointment(Appointment appointment);
-    Appointment getAppointmentById(Long id);
-    List<Appointment> getUserAppointments(Long userId);
-    List<Appointment> getWorkerAppointments(User worker);
-    List<Appointment> getPendingAppointments();
-    List<Appointment> getAppointmentsByStatus(Appointment.Status status);
-    Appointment assignAppointment(Long appointmentId, Long workerId);
-    Appointment acceptAppointment(Long appointmentId, Long workerId);
-    Appointment updateAppointmentStatus(Long appointmentId, Appointment.Status status);
-    Appointment cancelAppointment(Long appointmentId, String reason);
-    Appointment updateAppointment(Long id, Appointment appointment);
+public interface AppointmentService extends IService<Appointment> {
+    
+    Appointment createAppointment(AppointmentDTO dto);
+    
+    Page<Appointment> getUserAppointments(Long userId, Integer pageNum, Integer pageSize);
+    
+    Appointment getAppointmentDetail(Long id);
+    
+    boolean updateAppointmentStatus(Long id, Integer status, String remark);
+    
+    boolean cancelAppointment(Long id, String reason);
 }

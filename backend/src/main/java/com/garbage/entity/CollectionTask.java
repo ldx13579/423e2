@@ -1,64 +1,35 @@
 package com.garbage.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import javax.persistence.*;
+import lombok.EqualsAndHashCode;
+
 import java.time.LocalDateTime;
 
 @Data
-@Entity
-@Table(name = "collection_task")
-public class CollectionTask {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+@TableName("collection_task")
+public class CollectionTask extends BaseEntity {
 
-    @ManyToOne
-    @JoinColumn(name = "disposal_point_id", nullable = false)
-    private DisposalPoint disposalPoint;
+    private String taskNo;
 
-    @ManyToOne
-    @JoinColumn(name = "vehicle_id")
-    private Vehicle vehicle;
+    private Long dropPointId;
 
-    @ManyToOne
-    @JoinColumn(name = "driver_id")
-    private User driver;
+    private Long vehicleId;
 
-    @Enumerated(EnumType.STRING)
-    private Status status = Status.PENDING;
+    private Long driverId;
 
-    private Integer priority = 1;
+    private Integer fillLevel;
 
-    private LocalDateTime scheduledTime;
+    private LocalDateTime appointmentTime;
 
-    private LocalDateTime startTime;
+    private LocalDateTime actualStartTime;
 
-    private LocalDateTime completeTime;
+    private LocalDateTime actualEndTime;
 
-    private String routePoints;
+    private Integer status;
 
     private String remark;
 
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
-
-    public enum Status {
-        PENDING,
-        ASSIGNED,
-        IN_PROGRESS,
-        COMPLETED,
-        CANCELLED
-    }
+    private String route;
 }

@@ -1,64 +1,23 @@
 package com.garbage.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import javax.persistence.*;
-import java.time.LocalDateTime;
+import lombok.EqualsAndHashCode;
 
 @Data
-@Entity
-@Table(name = "vehicle")
-public class Vehicle {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+@TableName("vehicle")
+public class Vehicle extends BaseEntity {
 
-    @Column(nullable = false)
     private String plateNumber;
 
     private String model;
 
-    @Enumerated(EnumType.STRING)
-    private VehicleType type;
+    private Integer capacity;
 
-    private Double capacity;
+    private Integer status;
 
-    @Enumerated(EnumType.STRING)
-    private Status status = Status.AVAILABLE;
+    private String location;
 
-    private Double currentLatitude;
-
-    private Double currentLongitude;
-
-    private String driverName;
-
-    private String driverPhone;
-
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
-
-    public enum VehicleType {
-        COMPACTOR,
-        RECYCLABLE,
-        HAZARDOUS,
-        OTHER
-    }
-
-    public enum Status {
-        AVAILABLE,
-        ON_ROUTE,
-        MAINTENANCE,
-        UNAVAILABLE
-    }
+    private String remark;
 }

@@ -1,49 +1,51 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Layout from '@/layouts/MainLayout.vue'
 
 const routes = [
   {
     path: '/',
-    component: Layout,
-    redirect: '/garbage-guide',
-    children: [
-      {
-        path: 'garbage-guide',
-        name: 'GarbageGuide',
-        component: () => import('@/views/garbage-guide/index.vue'),
-        meta: { title: '垃圾分类指南', icon: 'Guide' }
-      },
-      {
-        path: 'disposal-map',
-        name: 'DisposalMap',
-        component: () => import('@/views/disposal-map/index.vue'),
-        meta: { title: '投放点地图', icon: 'Location' }
-      },
-      {
-        path: 'points',
-        name: 'Points',
-        component: () => import('@/views/points/index.vue'),
-        meta: { title: '积分中心', icon: 'Coin' }
-      },
-      {
-        path: 'appointment',
-        name: 'Appointment',
-        component: () => import('@/views/appointment/index.vue'),
-        meta: { title: '预约回收', icon: 'Calendar' }
-      },
-      {
-        path: 'admin',
-        name: 'Admin',
-        component: () => import('@/views/admin/index.vue'),
-        meta: { title: '清运调度', icon: 'Operation', roles: ['ADMIN', 'WORKER'] }
-      }
-    ]
+    redirect: '/garbage-guide'
   },
   {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/login/index.vue'),
-    meta: { title: '登录' }
+    path: '/garbage-guide',
+    name: 'GarbageGuide',
+    component: () => import('@/views/GarbageGuide.vue'),
+    meta: { title: '垃圾分类指南' }
+  },
+  {
+    path: '/drop-point-map',
+    name: 'DropPointMap',
+    component: () => import('@/views/DropPointMap.vue'),
+    meta: { title: '投放点地图' }
+  },
+  {
+    path: '/points-center',
+    name: 'PointsCenter',
+    component: () => import('@/views/PointsCenter.vue'),
+    meta: { title: '积分中心' }
+  },
+  {
+    path: '/appointment',
+    name: 'Appointment',
+    component: () => import('@/views/Appointment.vue'),
+    meta: { title: '预约上门回收' }
+  },
+  {
+    path: '/collection-task',
+    name: 'CollectionTask',
+    component: () => import('@/views/CollectionTask.vue'),
+    meta: { title: '清运调度管理' }
+  },
+  {
+    path: '/vehicle-management',
+    name: 'VehicleManagement',
+    component: () => import('@/views/VehicleManagement.vue'),
+    meta: { title: '车辆管理' }
+  },
+  {
+    path: '/driver-management',
+    name: 'DriverManagement',
+    component: () => import('@/views/DriverManagement.vue'),
+    meta: { title: '司机管理' }
   }
 ]
 
@@ -53,7 +55,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - 生活垃圾管理平台` : '生活垃圾管理平台'
+  document.title = to.meta.title || '生活垃圾管理平台'
   next()
 })
 

@@ -1,5 +1,6 @@
 package com.garbage.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.garbage.common.Result;
 import com.garbage.entity.Vehicle;
 import com.garbage.service.VehicleService;
@@ -9,80 +10,54 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/vehicles")
+@RequestMapping("/api/vehicle")
 public class VehicleController {
 
     @Autowired
     private VehicleService vehicleService;
 
-    @GetMapping
-    public Result<List<Vehicle>> getAllVehicles() {
-        List<Vehicle> vehicles = vehicleService.getAllVehicles();
-        return Result.success(vehicles);
+    @GetMapping("/available")
+    public Result<List<Vehicle>> getAvailableVehicles() {
+        List<Vehicle> list = vehicleService.getAvailableVehicles();
+        return Result.success(list);
+    }
+
+    @GetMapping("/page")
+    public Result<Page<Vehicle>> getVehiclePage(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String keyword) {
+        Page<Vehicle> page = vehicleService.getVehiclePage(pageNum, pageSize, keyword);
+        return Result.success(page);
     }
 
     @GetMapping("/{id}")
     public Result<Vehicle> getVehicleById(@PathVariable Long id) {
         Vehicle vehicle = vehicleService.getVehicleById(id);
-        if (vehicle == null) {
-            return Result.error(404, "车辆不存在");
-        }
         return Result.success(vehicle);
     }
 
-    @GetMapping("/available")
-    public Result<List<Vehicle>> getAvailableVehicles() {
-        List<Vehicle> vehicles = vehicleService.getAvailableVehicles();
-        return Result.success(vehicles);
-    }
-
-    @GetMapping("/type/{type}")
-    public Result<List<Vehicle>> getVehiclesByType(@PathVariable Vehicle.VehicleType type) {
-        List<Vehicle> vehicles = vehicleService.getVehiclesByType(type);
-        return Result.success(vehicles);
-    }
-
     @PostMapping
-    public Result<Vehicle> createVehicle(@RequestBody Vehicle vehicle) {
-        Vehicle created = vehicleService.createVehicle(vehicle);
-        return Result.success("创建成功", created);
+    public Result<Boolean> addVehicle(@RequestBody Vehicle vehicle) {
+        boolean success = vehicleService.save(vehicle);
+        return success ? Result.success("添加成功", true) : Result.error("添加失败");
     }
 
-    @PutMapping("/{id}")
-    public Result<Vehicle> updateVehicle(@PathVariable Long id, @RequestBody Vehicle vehicle) {
-        Vehicle updated = vehicleService.updateVehicle(id, vehicle);
-        if (updated == null) {
-            return Result.error(404, "车辆不存在");
-        }
-        return Result.success("更新成功", updated);
-    }
-
-    @PutMapping("/{id}/status")
-    public Result<Vehicle> updateVehicleStatus(
-            @PathVariable Long id,
-            @RequestParam Vehicle.Status status) {
-        Vehicle vehicle = vehicleService.updateVehicleStatus(id, status);
-        if (vehicle == null) {
-            return Result.error(404, "车辆不存在");
-        }
-        return Result.success("状态更新成功", vehicle);
-    }
-
-    @PutMapping("/{id}/location")
-    public Result<Vehicle> updateVehicleLocation(
-            @PathVariable Long id,
-            @RequestParam Double latitude,
-            @RequestParam Double longitude) {
-        Vehicle vehicle = vehicleService.updateVehicleLocation(id, latitude, longitude);
-        if (vehicle == null) {
-            return Result.error(404, "车辆不存在");
-        }
-        return Result.success("位置更新成功", vehicle);
+    @PutMapping
+    public Result<Boolean> updateVehicle(@RequestBody Vehicle vehicle) {
+        boolean success = vehicleService.updateById(vehicle);
+        return success ? Result.success("更新成功", true) : Result.error("更新失败");
     }
 
     @DeleteMapping("/{id}")
-    public Result<Void> deleteVehicle(@PathVariable Long id) {
-        vehicleService.deleteVehicle(id);
-        return Result.success();
+    public Result<Boolean> deleteVehicle(@PathVariable Long id) {
+        boolean success = vehicleService.removeById(id);
+        return success ? Result.success("删除成功", true) : Result.error("删除失败");
+    }
+
+    @PutMapping("/status/{id}")
+    public Result<Boolean> updateVehicleStatus(@PathVariable Long id, @RequestParam Integer status) {
+        boolean success = vehicleService.updateVehicleStatus(id, status);
+        return success ? Result.success("状态更新成功", true) : Result.error("状态更新失败");
     }
 }

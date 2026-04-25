@@ -1,96 +1,53 @@
 package com.garbage.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.garbage.entity.Vehicle;
-import com.garbage.repository.VehicleRepository;
+import com.garbage.mapper.VehicleMapper;
 import com.garbage.service.VehicleService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
-public class VehicleServiceImpl implements VehicleService {
-
-    @Autowired
-    private VehicleRepository vehicleRepository;
+public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> implements VehicleService {
 
     @Override
-    public List<Vehicle> getAllVehicles() {
-        return vehicleRepository.findAll();
+    public List<Vehicle> getAvailableVehicles() {
+        LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Vehicle::getStatus, 1)
+               .orderByAsc(Vehicle::getId);
+        return this.list(wrapper);
+    }
+
+    @Override
+    public Page<Vehicle> getVehiclePage(Integer pageNum, Integer pageSize, String keyword) {
+        Page<Vehicle> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StringUtils.hasText(keyword)) {
+            wrapper.like(Vehicle::getPlateNumber, keyword)
+                   .or()
+                   .like(Vehicle::getModel, keyword);
+        }
+        
+        wrapper.orderByDesc(Vehicle::getCreateTime);
+        return this.page(page, wrapper);
     }
 
     @Override
     public Vehicle getVehicleById(Long id) {
-        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
-        return vehicleOpt.orElse(null);
+        return this.getById(id);
     }
 
     @Override
-    public List<Vehicle> getAvailableVehicles() {
-        return vehicleRepository.findByStatusOrderByCreatedAtDesc(Vehicle.Status.AVAILABLE);
-    }
-
-    @Override
-    public List<Vehicle> getVehiclesByType(Vehicle.VehicleType type) {
-        return vehicleRepository.findByType(type);
-    }
-
-    @Override
-    @Transactional
-    public Vehicle createVehicle(Vehicle vehicle) {
-        return vehicleRepository.save(vehicle);
-    }
-
-    @Override
-    @Transactional
-    public Vehicle updateVehicle(Long id, Vehicle vehicle) {
-        Optional<Vehicle> existingOpt = vehicleRepository.findById(id);
-        if (!existingOpt.isPresent()) {
-            return null;
-        }
-        
-        Vehicle existing = existingOpt.get();
-        existing.setPlateNumber(vehicle.getPlateNumber());
-        existing.setModel(vehicle.getModel());
-        existing.setType(vehicle.getType());
-        existing.setCapacity(vehicle.getCapacity());
-        existing.setStatus(vehicle.getStatus());
-        existing.setDriverName(vehicle.getDriverName());
-        existing.setDriverPhone(vehicle.getDriverPhone());
-        
-        return vehicleRepository.save(existing);
-    }
-
-    @Override
-    @Transactional
-    public Vehicle updateVehicleStatus(Long id, Vehicle.Status status) {
-        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
-        if (vehicleOpt.isPresent()) {
-            Vehicle vehicle = vehicleOpt.get();
-            vehicle.setStatus(status);
-            return vehicleRepository.save(vehicle);
-        }
-        return null;
-    }
-
-    @Override
-    @Transactional
-    public Vehicle updateVehicleLocation(Long id, Double latitude, Double longitude) {
-        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
-        if (vehicleOpt.isPresent()) {
-            Vehicle vehicle = vehicleOpt.get();
-            vehicle.setCurrentLatitude(latitude);
-            vehicle.setCurrentLongitude(longitude);
-            return vehicleRepository.save(vehicle);
-        }
-        return null;
-    }
-
-    @Override
-    @Transactional
-    public void deleteVehicle(Long id) {
-        vehicleRepository.deleteById(id);
+    public boolean updateVehicleStatus(Long id, Integer status) {
+        LambdaUpdateWrapper<Vehicle> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(Vehicle::getId, id)
+               .set(Vehicle::getStatus, status);
+        return this.update(wrapper);
     }
 }

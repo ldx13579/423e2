@@ -1,49 +1,26 @@
 package com.garbage.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import javax.persistence.*;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@Entity
-@Table(name = "points_record")
-public class PointsRecord {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+@TableName("points_record")
+public class PointsRecord extends BaseEntity {
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private Long userId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Type type;
+    private BigDecimal points;
 
-    @Column(nullable = false)
-    private Integer points;
-
-    private Integer beforePoints;
-
-    private Integer afterPoints;
+    private Integer type;
 
     private String description;
 
-    private String referenceId;
+    private Long dropPointId;
 
-    @ManyToOne
-    @JoinColumn(name = "disposal_point_id")
-    private DisposalPoint disposalPoint;
-
-    private LocalDateTime createdAt;
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = LocalDateTime.now();
-    }
-
-    public enum Type {
-        EARN,
-        SPEND
-    }
+    private LocalDateTime operationTime;
 }

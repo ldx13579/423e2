@@ -1,157 +1,100 @@
 package com.garbage.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.garbage.common.Result;
+import com.garbage.dto.AssignTaskDTO;
+import com.garbage.dto.CreateCollectionTaskDTO;
 import com.garbage.entity.CollectionTask;
-import com.garbage.entity.DisposalPoint;
 import com.garbage.service.CollectionTaskService;
-import com.garbage.service.DisposalPointService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import javax.validation.Valid;
 
 @RestController
-@RequestMapping("/api/collection-tasks")
+@RequestMapping("/api/collection-task")
 public class CollectionTaskController {
 
     @Autowired
     private CollectionTaskService collectionTaskService;
 
-    @Autowired
-    private DisposalPointService disposalPointService;
+    @PostMapping("/create")
+    public Result<CollectionTask> createTask(@RequestBody @Valid CreateCollectionTaskDTO dto) {
+        try {
+            CollectionTask task = collectionTaskService.createTask(dto);
+            return Result.success("任务创建成功", task);
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
+    }
 
-    @GetMapping
-    public Result<List<CollectionTask>> getAllTasks() {
-        List<CollectionTask> tasks = collectionTaskService.getAllTasks();
-        return Result.success(tasks);
+    @PostMapping("/assign")
+    public Result<CollectionTask> assignTask(@RequestBody @Valid AssignTaskDTO dto) {
+        try {
+            CollectionTask task = collectionTaskService.assignTask(dto);
+            return Result.success("任务分配成功", task);
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
+    @GetMapping("/page")
+    public Result<Page<CollectionTask>> getTaskPage(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String keyword) {
+        Page<CollectionTask> page = collectionTaskService.getTaskPage(pageNum, pageSize, status, keyword);
+        return Result.success(page);
     }
 
     @GetMapping("/{id}")
-    public Result<CollectionTask> getTaskById(@PathVariable Long id) {
-        CollectionTask task = collectionTaskService.getTaskById(id);
-        if (task == null) {
-            return Result.error(404, "任务不存在");
-        }
+    public Result<CollectionTask> getTaskDetail(@PathVariable Long id) {
+        CollectionTask task = collectionTaskService.getTaskDetail(id);
         return Result.success(task);
     }
 
-    @GetMapping("/status/{status}")
-    public Result<List<CollectionTask>> getTasksByStatus(@PathVariable CollectionTask.Status status) {
-        List<CollectionTask> tasks = collectionTaskService.getTasksByStatus(status);
-        return Result.success(tasks);
-    }
-
-    @GetMapping("/disposal-point/{disposalPointId}")
-    public Result<List<CollectionTask>> getTasksByDisposalPoint(@PathVariable Long disposalPointId) {
-        List<CollectionTask> tasks = collectionTaskService.getTasksByDisposalPoint(disposalPointId);
-        return Result.success(tasks);
-    }
-
-    @PostMapping
-    public Result<CollectionTask> createTask(@RequestBody CreateTaskRequest request) {
-        DisposalPoint disposalPoint = disposalPointService.getPointById(request.getDisposalPointId());
-        if (disposalPoint == null) {
-            return Result.error(404, "投放点不存在");
+    @PostMapping("/start/{id}")
+    public Result<Boolean> startTask(@PathVariable Long id) {
+        try {
+            boolean success = collectionTaskService.startTask(id);
+            return success ? Result.success("任务开始成功", true) : Result.error("任务开始失败");
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
         }
-        
-        CollectionTask task = collectionTaskService.createTask(disposalPoint, request.getPriority());
-        return Result.success("任务创建成功", task);
     }
 
-    @PostMapping("/generate-from-overflow")
-    public Result<List<CollectionTask>> generateTasksFromOverflowPoints() {
-        List<CollectionTask> tasks = collectionTaskService.generateTasksFromOverflowPoints();
-        return Result.success("已生成 " + tasks.size() + " 个清运任务", tasks);
-    }
-
-    @PutMapping("/{id}/assign")
-    public Result<CollectionTask> assignTask(
+    @PostMapping("/complete/{id}")
+    public Result<Boolean> completeTask(
             @PathVariable Long id,
-            @RequestParam(required = false) Long vehicleId,
-            @RequestParam(required = false) Long driverId) {
+            @RequestParam(required = false) String remark) {
         try {
-            CollectionTask task = collectionTaskService.assignTask(id, vehicleId, driverId);
-            return Result.success("派单成功", task);
-        } catch (IllegalArgumentException e) {
+            boolean success = collectionTaskService.completeTask(id, remark);
+            return success ? Result.success("任务完成成功", true) : Result.error("任务完成失败");
+        } catch (RuntimeException e) {
             return Result.error(e.getMessage());
         }
     }
 
-    @PutMapping("/{id}/start")
-    public Result<CollectionTask> startTask(@PathVariable Long id) {
-        try {
-            CollectionTask task = collectionTaskService.startTask(id);
-            return Result.success("任务开始", task);
-        } catch (IllegalArgumentException e) {
-            return Result.error(e.getMessage());
-        }
-    }
-
-    @PutMapping("/{id}/complete")
-    public Result<CollectionTask> completeTask(@PathVariable Long id) {
-        try {
-            CollectionTask task = collectionTaskService.completeTask(id);
-            return Result.success("任务完成", task);
-        } catch (IllegalArgumentException e) {
-            return Result.error(e.getMessage());
-        }
-    }
-
-    @PutMapping("/{id}/status")
-    public Result<CollectionTask> updateTaskStatus(
+    @PostMapping("/cancel/{id}")
+    public Result<Boolean> cancelTask(
             @PathVariable Long id,
-            @RequestParam CollectionTask.Status status) {
+            @RequestParam(required = false) String reason) {
         try {
-            CollectionTask task = collectionTaskService.updateTaskStatus(id, status);
-            return Result.success("状态更新成功", task);
-        } catch (IllegalArgumentException e) {
+            boolean success = collectionTaskService.cancelTask(id, reason);
+            return success ? Result.success("任务取消成功", true) : Result.error("任务取消失败");
+        } catch (RuntimeException e) {
             return Result.error(e.getMessage());
         }
     }
 
-    @PutMapping("/{id}/cancel")
-    public Result<CollectionTask> cancelTask(
-            @PathVariable Long id,
-            @RequestBody(required = false) CancelTaskRequest request) {
+    @PostMapping("/auto-generate")
+    public Result<Boolean> autoGenerateTasks() {
         try {
-            String reason = request != null ? request.getReason() : null;
-            CollectionTask task = collectionTaskService.cancelTask(id, reason);
-            return Result.success("任务取消", task);
-        } catch (IllegalArgumentException e) {
+            collectionTaskService.autoGenerateTasks();
+            return Result.success("自动生成任务成功", true);
+        } catch (RuntimeException e) {
             return Result.error(e.getMessage());
-        }
-    }
-
-    public static class CreateTaskRequest {
-        private Long disposalPointId;
-        private Integer priority = 1;
-
-        public Long getDisposalPointId() {
-            return disposalPointId;
-        }
-
-        public void setDisposalPointId(Long disposalPointId) {
-            this.disposalPointId = disposalPointId;
-        }
-
-        public Integer getPriority() {
-            return priority;
-        }
-
-        public void setPriority(Integer priority) {
-            this.priority = priority;
-        }
-    }
-
-    public static class CancelTaskRequest {
-        private String reason;
-
-        public String getReason() {
-            return reason;
-        }
-
-        public void setReason(String reason) {
-            this.reason = reason;
         }
     }
 }
